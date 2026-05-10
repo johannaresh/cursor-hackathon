@@ -91,6 +91,13 @@ async def _call_story(messages):
     return res.choices[0].message.content
 
 
+def strip_code_blocks(text: str) -> str:
+    """Remove ```lua / ``` fences if the model wrapped its output."""
+    text = re.sub(r"^\s*```(?:lua|luau)?\s*\n?", "", text)
+    text = re.sub(r"\n?```\s*$", "", text)
+    return text.strip()
+
+
 def _extract_and_parse(text: str) -> dict:
     match = re.search(r"\{.*\}", text, re.DOTALL)
     if not match:
@@ -189,7 +196,7 @@ async def generate_server_script(story: dict) -> str:
             {"role": "user", "content": user_prompt},
         ],
     )
-    return res.choices[0].message.content
+    return strip_code_blocks(res.choices[0].message.content)
 
 
 # ---------------------------------------------------------------------------
@@ -211,7 +218,13 @@ async def generate_local_script(story: dict) -> str:
 
     user_prompt = (
         "Write a complete Roblox LocalScript for StarterPlayerScripts that "
-        "builds a player UI. Implement ALL of the following:\n\n"
+        "builds a player UI.\n\n"
+        "REQUIRED: Always get PlayerGui using player:WaitForChild('PlayerGui') "
+        "never access it directly. First lines must be:\n"
+        "local Players = game:GetService('Players')\n"
+        "local player = Players.LocalPlayer\n"
+        "local PlayerGui = player:WaitForChild('PlayerGui')\n\n"
+        "Implement ALL of the following:\n\n"
         f"world_name: {json.dumps(world_name)}\n"
         f"first quest objective: {json.dumps(first_objective)}\n"
         f"win_condition: {json.dumps(win_condition)}\n\n"
@@ -248,7 +261,7 @@ async def generate_local_script(story: dict) -> str:
             {"role": "user", "content": user_prompt},
         ],
     )
-    return res.choices[0].message.content
+    return strip_code_blocks(res.choices[0].message.content)
 
 
 # ---------------------------------------------------------------------------
@@ -271,9 +284,9 @@ async def get_audio_id(client: httpx.AsyncClient, mood: str) -> str:
             timeout=10.0,
         )
         items = res.json().get("data", []) if res.status_code == 200 else []
-        return str(items[0]["id"]) if items else "142376088"
+        return str(items[0]["id"]) if items else "1843464387"
     except Exception:
-        return "142376088"
+        return "1843464387"
 
 
 # ---------------------------------------------------------------------------
