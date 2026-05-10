@@ -3,192 +3,513 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roblox NPC Generator</title>
+  <title>RBXFORGE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: #0f0f1a;
-      color: #e2e8f0;
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2e2e2e;
+      --rule: #2a2a2a;
+      --text: #d8d8d8;
+      --text-dim: #888;
+      --text-faint: #444;
+      --accent: #e03c28;
+      --done: #6ea96e;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.5;
       min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 48px 24px 80px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* --- header / wordmark --- */
+    .wordmark {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 2rem;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 28px;
     }
 
-    .card {
-      background: #1a1a2e;
-      border: 1px solid #2d2d4e;
-      border-radius: 16px;
-      padding: 2.5rem;
-      width: 100%;
-      max-width: 560px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    .brick {
+      width: 16px;
+      height: 16px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .brick::before, .brick::after {
+      content: "";
+      position: absolute;
+      background: var(--accent);
+    }
+    .brick::before {
+      width: 12px; height: 12px;
+      top: 0; left: 0;
+    }
+    .brick::after {
+      width: 12px; height: 12px;
+      bottom: 0; right: 0;
+      background: var(--text);
     }
 
-    h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-      background: linear-gradient(135deg, #a78bfa, #60a5fa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    .wordmark-text {
+      font-family: 'DM Mono', 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      color: var(--text);
     }
 
-    .subtitle {
-      color: #6b7280;
-      font-size: 0.9rem;
-      margin-bottom: 2rem;
+    .wordmark-meta {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 0.1em;
     }
 
-    label {
+    /* --- intro --- */
+    .intro {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+      line-height: 1.7;
+    }
+    .intro span { color: var(--text); }
+
+    /* --- prompt input --- */
+    .field-label {
       display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.4rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
     }
 
-    input, textarea, select {
+    textarea#prompt {
       width: 100%;
-      background: #0f0f1a;
-      border: 1px solid #2d2d4e;
-      border-radius: 8px;
-      color: #e2e8f0;
-      padding: 0.65rem 0.9rem;
-      font-size: 0.95rem;
-      margin-bottom: 1.2rem;
-      transition: border-color 0.2s;
-    }
-
-    input:focus, textarea:focus, select:focus {
+      min-height: 132px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 14px 16px;
+      resize: vertical;
       outline: none;
-      border-color: #7c3aed;
+      caret-color: var(--accent);
+    }
+    textarea#prompt:focus { border-color: #4a4a4a; }
+    textarea#prompt::placeholder { color: var(--text-faint); }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 200px;
+      gap: 12px;
+      margin-top: 16px;
     }
 
-    textarea { resize: vertical; min-height: 100px; }
-
-    select option { background: #1a1a2e; }
-
-    button {
+    input#npc-name, select#genre {
       width: 100%;
-      padding: 0.8rem;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    input#npc-name:focus, select#genre:focus { border-color: #4a4a4a; }
+    select#genre {
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+                        linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+      background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    /* --- generate button --- */
+    button.generate {
+      margin-top: 20px;
+      width: 100%;
+      padding: 16px;
+      background: var(--accent);
       color: #fff;
-      transition: opacity 0.2s, transform 0.1s;
+      border: none;
+      border-radius: 0;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      cursor: pointer;
+      transition: transform 0.05s ease, background 0.15s ease;
+    }
+    button.generate:hover:not(:disabled) { background: #c9341f; }
+    button.generate:active:not(:disabled) { transform: scale(0.97); }
+    button.generate:disabled {
+      background: var(--surface);
+      color: var(--text-faint);
+      border: 1px solid var(--border);
+      cursor: not-allowed;
+      letter-spacing: 0.22em;
     }
 
-    button:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-    .status {
-      margin-top: 1.25rem;
-      font-size: 0.88rem;
-      min-height: 1.4rem;
-      text-align: center;
+    /* --- console output panel --- */
+    .console {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      position: relative;
+      padding: 28px 18px 18px;
+      min-height: 160px;
+    }
+    .console-label {
+      position: absolute;
+      top: 8px;
+      left: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--text-faint);
+    }
+    .console-meta {
+      position: absolute;
+      top: 8px;
+      right: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 0.1em;
     }
 
-    .status.loading { color: #a78bfa; }
-    .status.error   { color: #f87171; }
-    .status.success { color: #34d399; }
+    .log-line {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--text-dim);
+      white-space: pre;
+      padding: 3px 0;
+    }
+    .log-line.head { color: var(--text-faint); padding-bottom: 6px; }
+    .log-line .tag { color: var(--text); }
+    .log-line .bar { color: var(--accent); }
+    .log-line .bar-empty { color: #333; }
+    .log-line .state-run { color: var(--text); }
+    .log-line .state-done { color: var(--done); }
+    .log-line .state-err { color: var(--accent); }
+    .log-line .check { color: var(--done); }
 
-    .spinner {
+    .cursor {
       display: inline-block;
-      width: 14px; height: 14px;
-      border: 2px solid #a78bfa44;
-      border-top-color: #a78bfa;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      vertical-align: middle;
-      margin-right: 6px;
+      width: 8px;
+      background: var(--accent);
+      animation: blink 1s steps(2, start) infinite;
+      color: transparent;
     }
+    @keyframes blink { 50% { opacity: 0; } }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    /* --- download row --- */
+    .downloads {
+      display: none;
+      margin-top: 20px;
+      gap: 12px;
+    }
+    .downloads.visible { display: flex; }
+    .downloads a {
+      flex: 1;
+      text-align: center;
+      padding: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--accent);
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .downloads a:hover { background: rgba(224, 60, 40, 0.08); }
+    .downloads a:active { transform: scale(0.98); }
+
+    /* --- footer --- */
+    footer {
+      margin-top: 56px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 0.1em;
+      display: flex;
+      justify-content: space-between;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Roblox NPC Generator</h1>
-    <p class="subtitle">AI-generated NPC with dialogue, Lua script, and voice</p>
+  <main>
+    <header class="wordmark">
+      <span class="brick" aria-hidden="true"></span>
+      <span class="wordmark-text">RBXFORGE</span>
+      <span class="wordmark-meta">v0.1 / dev</span>
+    </header>
 
-    <label for="npc-name">NPC Name</label>
-    <input id="npc-name" type="text" placeholder="e.g. Elder Mira" value="Elder Mira" />
+    <p class="intro">
+      describe a roblox npc. three agents run in parallel <span>—</span>
+      <span>story</span>, <span>lua</span>, <span>audio</span>. output is a zipped
+      <span>.rbxl</span> ready to drop into roblox studio.
+    </p>
 
-    <label for="genre">Genre</label>
-    <select id="genre">
-      <option value="adventure">Adventure</option>
-      <option value="fantasy">Fantasy</option>
-      <option value="sci-fi">Sci-Fi</option>
-      <option value="horror">Horror</option>
-      <option value="comedy">Comedy</option>
-    </select>
+    <label class="field-label" for="prompt">// PROMPT</label>
+    <textarea id="prompt" spellcheck="false" placeholder="A wise village elder who gives players a quest to retrieve a stolen artifact from the dark forest.">A wise village elder who gives players a quest to retrieve a stolen artifact from the dark forest.</textarea>
 
-    <label for="prompt">Scenario / Prompt</label>
-    <textarea id="prompt" placeholder="Describe what this NPC does, their personality, or the quest they give...">A wise village elder who gives players a quest to retrieve a stolen artifact from the dark forest.</textarea>
+    <div class="row">
+      <div>
+        <label class="field-label" for="npc-name">// NAME</label>
+        <input id="npc-name" type="text" value="Elder Mira" spellcheck="false" />
+      </div>
+      <div>
+        <label class="field-label" for="genre">// GENRE</label>
+        <select id="genre">
+          <option value="adventure">adventure</option>
+          <option value="fantasy">fantasy</option>
+          <option value="sci-fi">sci-fi</option>
+          <option value="horror">horror</option>
+          <option value="comedy">comedy</option>
+        </select>
+      </div>
+    </div>
 
-    <button id="generate-btn" onclick="generate()">Generate NPC Package</button>
+    <button class="generate" id="generate-btn" onclick="generate()">[ GENERATE ]</button>
 
-    <div class="status" id="status"></div>
-  </div>
+    <section class="console" aria-live="polite">
+      <span class="console-label">OUTPUT</span>
+      <span class="console-meta" id="console-meta">IDLE</span>
+      <div id="log">
+        <div class="log-line head">// awaiting prompt...</div>
+      </div>
+    </section>
+
+    <div class="downloads" id="downloads">
+      <a id="dl-rbxl" href="#" download>[ DOWNLOAD .RBXL ]</a>
+      <a id="dl-mp3" href="#" download>[ DOWNLOAD .MP3 ]</a>
+    </div>
+
+    <footer>
+      <span>roblox-studio &times; cursor</span>
+      <span id="status-foot">READY</span>
+    </footer>
+  </main>
 
   <script>
-    async function generate() {
-      const btn = document.getElementById('generate-btn');
-      const status = document.getElementById('status');
-      const npcName = document.getElementById('npc-name').value.trim();
-      const genre = document.getElementById('genre').value;
-      const prompt = document.getElementById('prompt').value.trim();
+    const AGENTS = [
+      { key: 'story', label: 'story ' },
+      { key: 'lua',   label: 'lua   ' },
+      { key: 'audio', label: 'audio ' },
+      { key: 'pack',  label: 'pack  ' },
+    ];
+    const BAR_LEN = 20;
 
-      if (!npcName || !prompt) {
-        status.className = 'status error';
-        status.textContent = 'Please fill in NPC name and scenario.';
+    const log = document.getElementById('log');
+    const consoleMeta = document.getElementById('console-meta');
+    const statusFoot = document.getElementById('status-foot');
+    const downloads = document.getElementById('downloads');
+    const btn = document.getElementById('generate-btn');
+
+    let lastBlobUrls = { rbxl: null, mp3: null };
+
+    function makeBar(pct) {
+      const filled = Math.round((pct / 100) * BAR_LEN);
+      const full = '█'.repeat(filled);
+      const empty = '░'.repeat(BAR_LEN - filled);
+      return `<span class="bar">${full}</span><span class="bar-empty">${empty}</span>`;
+    }
+
+    function renderLine(agent, state, pct) {
+      const bar = makeBar(pct);
+      let stateText, stateClass;
+      if (state === 'run')   { stateText = 'RUNNING...'; stateClass = 'state-run'; }
+      else if (state === 'done') { stateText = 'DONE'; stateClass = 'state-done'; }
+      else if (state === 'err')  { stateText = 'ERROR';   stateClass = 'state-err'; }
+      const check = state === 'done' ? ' <span class="check">✓</span>' : '';
+      return `<div class="log-line" id="line-${agent.key}">  [ <span class="tag">${agent.label}</span>]  ${bar}  <span class="${stateClass}">${stateText}</span>${check}</div>`;
+    }
+
+    function setLine(key, state, pct) {
+      const agent = AGENTS.find(a => a.key === key);
+      const el = document.getElementById(`line-${key}`);
+      if (el) el.outerHTML = renderLine(agent, state, pct);
+    }
+
+    function resetConsole(prompt) {
+      log.innerHTML = '';
+      const head = document.createElement('div');
+      head.className = 'log-line head';
+      head.textContent = `// dispatch :: "${prompt.slice(0, 56)}${prompt.length > 56 ? '…' : ''}"`;
+      log.appendChild(head);
+      AGENTS.forEach(a => {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = renderLine(a, 'run', 0);
+        log.appendChild(wrap.firstChild);
+      });
+    }
+
+    function appendInfo(text, cls = '') {
+      const div = document.createElement('div');
+      div.className = 'log-line head' + (cls ? ' ' + cls : '');
+      div.textContent = text;
+      log.appendChild(div);
+    }
+
+    // While a stage is "running" we slowly fill its bar to ~85% so the user
+    // sees motion. When the status flag flips, we snap to DONE.
+    function startProgress(activeKeys) {
+      const intervals = {};
+      activeKeys.forEach((key, i) => {
+        const tickMs = 140;
+        let pct = 0;
+        intervals[key] = setInterval(() => {
+          pct = Math.min(85, pct + (Math.random() * 4 + 1));
+          const el = document.getElementById(`line-${key}`);
+          if (el && el.textContent.includes('RUNNING')) {
+            setLine(key, 'run', pct);
+          }
+        }, tickMs);
+      });
+      return intervals;
+    }
+    function stopProgress(intervals, key) {
+      if (key) {
+        clearInterval(intervals[key]);
+        delete intervals[key];
+      } else {
+        Object.values(intervals).forEach(clearInterval);
+      }
+    }
+
+    async function generate() {
+      const prompt = document.getElementById('prompt').value.trim();
+      const npcName = document.getElementById('npc-name').value.trim() || 'Guide';
+      const genre = document.getElementById('genre').value;
+
+      if (!prompt) {
+        appendInfo('// error: prompt empty', 'state-err');
         return;
       }
 
       btn.disabled = true;
-      status.className = 'status loading';
-      status.innerHTML = '<span class="spinner"></span>Generating NPC (story + Lua + voice in parallel)…';
+      btn.textContent = '[ GENERATING... ]';
+      consoleMeta.textContent = 'RUNNING';
+      statusFoot.textContent = 'BUSY';
+      downloads.classList.remove('visible');
+      if (lastBlobUrls.rbxl) URL.revokeObjectURL(lastBlobUrls.rbxl);
+      if (lastBlobUrls.mp3)  URL.revokeObjectURL(lastBlobUrls.mp3);
+      lastBlobUrls = { rbxl: null, mp3: null };
 
+      resetConsole(prompt);
+      const intervals = startProgress(AGENTS.map(a => a.key));
+
+      let jobId;
       try {
         const res = await fetch('/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt, genre, npc_name: npcName }),
         });
+        if (!res.ok) throw new Error(`dispatch failed (${res.status})`);
+        const data = await res.json();
+        jobId = data.job_id;
+        appendInfo(`// job :: ${jobId}`);
+      } catch (e) {
+        stopProgress(intervals);
+        AGENTS.forEach(a => setLine(a.key, 'err', 100));
+        appendInfo(`// fail :: ${e.message}`, 'state-err');
+        consoleMeta.textContent = 'ERROR';
+        statusFoot.textContent = 'ERROR';
+        btn.disabled = false;
+        btn.textContent = '[ GENERATE ]';
+        return;
+      }
 
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({ detail: res.statusText }));
-          throw new Error(err.detail || 'Generation failed');
+      const done = { story: false, lua: false, audio: false, pack: false };
+      const poll = setInterval(async () => {
+        let s;
+        try {
+          s = await fetch(`/status/${jobId}`).then(r => r.json());
+        } catch (e) {
+          return; // network blip, try again next tick
         }
 
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${npcName.replace(/\s+/g, '_')}_npc.zip`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        if (s.error) {
+          clearInterval(poll);
+          stopProgress(intervals);
+          AGENTS.forEach(a => {
+            if (!done[a.key]) setLine(a.key, 'err', 100);
+          });
+          appendInfo(`// fail :: ${s.error}`, 'state-err');
+          consoleMeta.textContent = 'ERROR';
+          statusFoot.textContent = 'ERROR';
+          btn.disabled = false;
+          btn.textContent = '[ GENERATE ]';
+          return;
+        }
 
-        status.className = 'status success';
-        status.textContent = 'Download started! Open the .rbxl file in Roblox Studio.';
-      } catch (e) {
-        status.className = 'status error';
-        status.textContent = `Error: ${e.message}`;
-      } finally {
-        btn.disabled = false;
-      }
+        ['story', 'lua', 'audio'].forEach(key => {
+          if (s[key] && !done[key]) {
+            done[key] = true;
+            stopProgress(intervals, key);
+            setLine(key, 'done', 100);
+          }
+        });
+
+        if (s.done && !done.pack) {
+          done.pack = true;
+          clearInterval(poll);
+          stopProgress(intervals);
+          setLine('pack', 'done', 100);
+          appendInfo('// done :: artifacts ready', 'state-done');
+
+          const dl = document.getElementById('dl-rbxl');
+          dl.href = s.download_url;
+          dl.download = `${npcName.replace(/\s+/g, '_')}.zip`;
+          dl.textContent = '[ DOWNLOAD .ZIP ]';
+
+          const mp3Btn = document.getElementById('dl-mp3');
+          mp3Btn.href = '#';
+          mp3Btn.style.opacity = '0.35';
+          mp3Btn.style.pointerEvents = 'none';
+          mp3Btn.textContent = '[ NO AUDIO ]';
+
+          downloads.classList.add('visible');
+          consoleMeta.textContent = 'OK';
+          statusFoot.textContent = 'OK';
+          btn.disabled = false;
+          btn.textContent = '[ GENERATE ]';
+        }
+      }, 2000);
     }
   </script>
 </body>
